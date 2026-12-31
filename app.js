@@ -551,7 +551,7 @@ async function Painel() {
   </div>
   <div class="row filters">
     ${[['all', 'Todos'], ['pend', 'Pendentes'], ['done', 'Concluídos'], ['ret', 'Devolvidos'], ['draft', 'Rascunhos']].map(([k, t]) => `<button class="chipbtn ${filter === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}
-    <input class="search" id="q" placeholder="Buscar por documento ou pessoa" value="${esc(query)}">
+    <input class="search" id="q" type="search" aria-label="Buscar por documento ou pessoa" placeholder="Buscar por documento ou pessoa" value="${esc(query)}">
   </div>
   <div class="card" style="overflow:hidden">${rows.length ? `<table class="list"><thead><tr><th>Documento</th><th>Assinantes</th><th>Situação</th><th class="hide-m">Criado em</th></tr></thead><tbody>
     ${rows.map(([d, s]) => `<tr data-id="${d.id}"><td class="doc-t">${esc(d.title)}<small>${d.kind === 'termo' ? 'Termo de ferramentas' : esc(d.fileName || 'Documento')} · ${d.fields.length} campos</small></td>
@@ -602,7 +602,7 @@ function newDoc({ title, fileName, kind, signers }) {
 }
 
 function NovoTermo() {
-  const it = (i = {}) => `<tr><td><input name="equip" placeholder="Ex.: Furadeira de impacto" value="${esc(i.equip || '')}"></td><td><input name="marca" placeholder="Marca / modelo" value="${esc(i.marca || '')}"></td><td><input name="serie" placeholder="Nº série" value="${esc(i.serie || '')}"></td><td style="width:70px"><input name="qtd" type="number" min="1" value="${i.qtd || 1}"></td><td style="width:110px"><select name="estado" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px"><option>Novo</option><option selected>Bom</option><option>Regular</option></select></td><td style="width:30px"><button type="button" class="link" data-rm>✕</button></td></tr>`;
+  const it = (i = {}) => `<tr><td><input name="equip" placeholder="Ex.: Furadeira de impacto" value="${esc(i.equip || '')}"></td><td><input name="marca" placeholder="Marca / modelo" value="${esc(i.marca || '')}"></td><td><input name="serie" placeholder="Nº série" value="${esc(i.serie || '')}"></td><td style="width:70px"><input name="qtd" type="number" min="1" value="${i.qtd || 1}"></td><td style="width:110px"><select name="estado" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px"><option>Novo</option><option selected>Bom</option><option>Regular</option></select></td><td style="width:30px"><button type="button" class="link" data-rm title="Remover item" aria-label="Remover item">✕</button></td></tr>`;
   view().innerHTML = `
   <div class="head"><div><div class="eyebrow">Modelo · Termo de ferramentas e EPIs</div><h1>Dados do termo</h1></div><a class="btn" href="#/novo">Voltar</a></div>
   <form id="ft" class="grid">
@@ -623,7 +623,7 @@ function NovoTermo() {
     m.items = [...tb.rows].map(r => ({ equip: $('[name=equip]', r).value.trim(), marca: $('[name=marca]', r).value.trim(), serie: $('[name=serie]', r).value.trim(), qtd: +$('[name=qtd]', r).value || 1, estado: $('[name=estado]', r).value })).filter(i => i.equip);
     if (!m.items.length) { toast('Adicione pelo menos um item'); return; }
     busy('Gerando o termo…');
-    const doc = await createTermo(m); location.hash = `#/editar/${doc.id}`;
+    try { const doc = await createTermo(m); location.hash = `#/editar/${doc.id}`; } catch (err) { console.error(err); view().innerHTML = `<div class="card pad"><h2>Não consegui gerar o termo</h2><p class="mut">${esc(err.message || err)}</p><a class="btn" href="#/novo/termo">Tentar de novo</a></div>`; }
   };
 }
 async function createTermo(m, { signedBy = [], when = Date.now(), returned = [] } = {}) {
@@ -643,7 +643,7 @@ async function Editor(id) {
   const save = () => { clearTimeout(save._t); save._t = setTimeout(() => DB.put(doc), 300); };
   const signer = sid => doc.signers.find(s => s.id === sid);
   view().innerHTML = `
-  <div class="head"><div style="flex:1;min-width:260px"><div class="eyebrow">Posicionar campos</div><input id="title" value="${esc(doc.title)}" style="font:800 26px Inter,sans-serif;letter-spacing:-.02em;border:0;background:transparent;width:100%;padding:0;color:var(--ink)"></div>
+  <div class="head"><div style="flex:1;min-width:260px"><div class="eyebrow">Posicionar campos</div><input id="title" aria-label="Título do documento" value="${esc(doc.title)}" style="font:800 26px Inter,sans-serif;letter-spacing:-.02em;border:0;background:transparent;width:100%;padding:0;color:var(--ink)"></div>
     <div class="row"><button class="btn" id="del">Excluir</button><button class="btn primary" id="send">Salvar e gerar links →</button></div></div>
   <div class="editor">
     <aside class="side">
@@ -656,12 +656,12 @@ async function Editor(id) {
     <section class="pages" id="pages">${pv.map((p, i) => `<div class="page" data-p="${i}"><span class="pn">Página ${i + 1} de ${pv.length}</span><img src="${p.src}" alt="">${covers(doc, i)}</div>`).join('')}</section>
   </div>`;
   const drawSigners = () => {
-    $('#sgs').innerHTML = doc.signers.map((s, i) => `<div class="sg ${s.id === active ? 'on' : ''}" data-s="${s.id}" style="--sgc:${s.color}"><span class="dot" style="background:${s.color}"></span><div style="flex:1;min-width:0"><input data-k="name" placeholder="Nome da pessoa ${i + 1}" value="${esc(s.name)}"><input class="r" data-k="role" placeholder="Papel (ex.: Gestor)" value="${esc(s.role || '')}"><input class="r" data-k="phone" placeholder="WhatsApp (opcional)" value="${esc(s.phone || '')}"></div>${doc.signers.length > 1 ? '<button class="x" title="Remover">✕</button>' : ''}</div>`).join('');
+    $('#sgs').innerHTML = doc.signers.map((s, i) => `<div class="sg ${s.id === active ? 'on' : ''}" data-s="${s.id}" style="--sgc:${s.color}"><span class="dot" style="background:${s.color}"></span><div style="flex:1;min-width:0"><input data-k="name" aria-label="Nome da pessoa ${i + 1}" placeholder="Nome da pessoa ${i + 1}" value="${esc(s.name)}"><input class="r" data-k="role" aria-label="Papel da pessoa ${i + 1}" placeholder="Papel (ex.: Gestor)" value="${esc(s.role || '')}"><input class="r" data-k="phone" type="tel" aria-label="WhatsApp da pessoa ${i + 1} (opcional)" placeholder="WhatsApp (opcional)" value="${esc(s.phone || '')}"></div>${doc.signers.length > 1 ? `<button class="x" title="Remover pessoa" aria-label="Remover ${esc(s.name || 'pessoa ' + (i + 1))}">✕</button>` : ''}</div>`).join('');
     $$('.sg').forEach(el => {
       const s = signer(el.dataset.s);
       el.onclick = e => { if (e.target.closest('.x')) return; if (active !== s.id) { active = s.id; drawSigners(); } };
       $$('input', el).forEach(inp => inp.oninput = () => { s[inp.dataset.k] = inp.value; save(); if (inp.dataset.k === 'name') drawFields(); });
-      const x = $('.x', el); if (x) x.onclick = () => { doc.signers = doc.signers.filter(z => z !== s); doc.fields = doc.fields.filter(f => f.signer !== s.id); if (active === s.id) active = doc.signers[0].id; save(); drawSigners(); drawFields(); };
+      const x = $('.x', el); if (x) x.onclick = async () => { const nf = doc.fields.filter(f => f.signer === s.id).length; if (!(await confirmBox('Remover pessoa?', `${s.name || s.role || 'Esta pessoa'} sai da lista${nf ? ` e ${nf === 1 ? 'o campo dela também é apagado' : `os ${nf} campos dela também são apagados`}` : ''}.`, 'Remover'))) return; doc.signers = doc.signers.filter(z => z !== s); doc.fields = doc.fields.filter(f => f.signer !== s.id); if (active === s.id) active = doc.signers[0].id; save(); drawSigners(); drawFields(); };
     });
   };
   const drawFields = () => {
@@ -671,7 +671,7 @@ async function Editor(id) {
       const el = document.createElement('div'); el.className = 'fld' + (f.type === 'fixo' ? ' fixed' : '') + (sel === f.id ? ' sel' : ''); el.dataset.f = f.id;
       el.style.cssText = `left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%;--c:${f.type === 'fixo' ? '#4b5563' : (s?.color || '#999')}`;
       const who = f.type === 'fixo' ? '' : ` · ${s?.name?.split(' ')[0] || s?.role || '?'}`;
-      el.innerHTML = `<span class="lbl">${f.type === 'fixo' ? esc(f.value || 'Texto fixo') : esc((f.type === 'texto' ? f.label : FT[f.type].label) + who)}</span><button class="del" title="Remover">×</button><span class="rs"></span>`;
+      el.innerHTML = `<span class="lbl">${f.type === 'fixo' ? esc(f.value || 'Texto fixo') : esc((f.type === 'texto' ? f.label : FT[f.type].label) + who)}</span><button class="del" title="Remover campo" aria-label="Remover campo">×</button><span class="rs"></span>`;
       pg.appendChild(el);
     });
     const n = doc.fields.length; $('#cnt').innerHTML = `<b style="color:var(--ink)">${n} campo${n === 1 ? '' : 's'}</b> no documento.<br>${doc.signers.map(s => `<span style="color:${s.color};font-weight:700">●</span> ${esc(s.name || s.role || 'Sem nome')}: ${doc.fields.filter(f => f.signer === s.id && f.type === 'assinatura').length} assinatura(s)`).join('<br>')}<br><span class="sm">Arraste para mover · canto para redimensionar · duplo clique para editar.</span>`;
@@ -710,7 +710,7 @@ async function Editor(id) {
       else { f.x = Math.max(0, Math.min(1 - f.w, o.x + dx)); f.y = Math.max(0, Math.min(1 - f.h, o.y + dy)); }
       Object.assign(el.style, { left: f.x * 100 + '%', top: f.y * 100 + '%', width: f.w * 100 + '%', height: f.h * 100 + '%' });
     };
-    el.onpointerup = () => { el.onpointermove = el.onpointerup = null; save(); };
+    el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; save(); };
   });
   $('#del').onclick = async () => { if (await confirmBox('Excluir documento?', 'O documento e os campos serão apagados deste navegador.', 'Excluir')) { await DB.del(id); location.hash = '#/'; } };
   $('#send').onclick = async () => {
@@ -759,7 +759,7 @@ async function Detalhe(id) {
     </aside>
   </div>`;
   $$('[data-copy]').forEach(b => b.onclick = async () => { const x = doc.signers.find(y => y.id === b.dataset.copy); try { await navigator.clipboard.writeText(signLink(doc, x)); toast('Link copiado'); } catch { await askText('Link de assinatura', 'Copie o link', signLink(doc, x)); } });
-  $('#dl').onclick = async () => { const b = $('#dl'); b.disabled = true; b.textContent = 'Gerando…'; try { download(await buildFinal(doc), `${slug(doc.title)}${s.k === 'done' || s.k === 'ret' ? '-assinado' : '-parcial'}.pdf`); } finally { b.disabled = false; b.textContent = 'Baixar PDF' + (s.k === 'done' || s.k === 'ret' ? ' assinado' : ''); } };
+  $('#dl').onclick = async () => { const b = $('#dl'); b.disabled = true; b.textContent = 'Gerando…'; try { download(await buildFinal(doc), `${slug(doc.title)}${s.k === 'done' || s.k === 'ret' ? '-assinado' : '-parcial'}.pdf`); } catch (e) { console.error(e); toast('Não consegui gerar o PDF. Tente de novo.'); } finally { b.disabled = false; b.textContent = 'Baixar PDF' + (s.k === 'done' || s.k === 'ret' ? ' assinado' : ''); } };
   $$('[data-ret]').forEach(b => b.onclick = async () => {
     const it = doc.items[+b.dataset.ret];
     const v = await askText(`Devolução · ${it.equip}`, 'Data da devolução', new Date().toISOString().slice(0, 10), `<label class="f" style="margin-top:12px">Estado na devolução<select name="estado"><option>Bom</option><option>Com desgaste</option><option>Danificado</option><option>Extraviado</option></select></label><label class="f" style="margin-top:12px">Observação<input name="obs" placeholder="Opcional"></label>`);
@@ -774,7 +774,7 @@ async function Assinar(id, sid, token) {
   if (!doc || !s || s.token !== token) return view().innerHTML = `<div class="card pad" style="max-width:520px;margin:40px auto;text-align:center"><h2>Link inválido</h2><p class="mut">Este link de assinatura não existe ou foi substituído. Peça um novo link a quem enviou o documento.</p></div>`;
   $('.top nav').style.visibility = 'hidden';
   const idx = doc.signers.indexOf(s);
-  if (s.signedAt) return view().innerHTML = `<div class="card pad" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:44px">✅</div><h2>Você já assinou este documento</h2><p class="mut">${esc(doc.title)}<br>Assinado em ${fmtDT(s.signedAt)}.</p><button class="btn dark" id="dl">Baixar cópia em PDF</button></div>`, $('#dl').onclick = async () => download(await buildFinal(doc), `${slug(doc.title)}.pdf`);
+  if (s.signedAt) return view().innerHTML = `<div class="card pad" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:44px">✅</div><h2>Você já assinou este documento</h2><p class="mut">${esc(doc.title)}<br>Assinado em ${fmtDT(s.signedAt)}.</p><button class="btn dark" id="dl">Baixar cópia em PDF</button></div>`, $('#dl').onclick = () => baixarCopia(doc);
   if (doc.sequential && doc.signers.slice(0, idx).some(y => !y.signedAt)) { const w = doc.signers.slice(0, idx).find(y => !y.signedAt); return view().innerHTML = `<div class="card pad" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:44px">⏳</div><h2>Ainda não é a sua vez</h2><p class="mut">${esc(doc.title)}<br>Aguardando a assinatura de <b>${esc(w.name)}</b>. Você vai receber o aviso quando puder assinar.</p></div>`; }
   busy('Abrindo o documento…'); const pv = await previews(id);
   const mine = doc.fields.filter(f => f.signer === s.id); const vals = {};
@@ -818,8 +818,13 @@ async function Assinar(id, sid, token) {
     await DB.put(doc); previewCache.delete(id);
     const next = doc.signers.find(x => !x.signedAt);
     view().innerHTML = `<div class="card pad" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:48px">✅</div><h2>Assinatura registrada!</h2><p class="mut">${esc(doc.title)}<br>${fmtDTs(s.signedAt)} · ${esc(s.device)}</p>${next ? `<p class="sm">Próxima pessoa: <b>${esc(next.name)}</b></p>` : '<p class="sm"><b>Todas as assinaturas foram coletadas.</b></p>'}<div class="row" style="justify-content:center"><button class="btn dark" id="dl">Baixar cópia em PDF</button><a class="btn" href="#/doc/${doc.id}">Ver no painel</a></div></div>`;
-    $('#dl').onclick = async () => download(await buildFinal(doc), `${slug(doc.title)}.pdf`);
+    $('#dl').onclick = () => baixarCopia(doc);
   };
+}
+async function baixarCopia(doc) {
+  const b = $('#dl'); if (b) { b.disabled = true; b.textContent = 'Gerando…'; }
+  try { download(await buildFinal(doc), `${slug(doc.title)}.pdf`); } catch (e) { console.error(e); toast('Não consegui gerar o PDF. Tente de novo.'); }
+  finally { if (b) { b.disabled = false; b.textContent = 'Baixar cópia em PDF'; } }
 }
 const NotFound = () => view().innerHTML = `<div class="card pad"><h2>Documento não encontrado</h2><a class="btn" href="#/">Voltar ao painel</a></div>`;
 
