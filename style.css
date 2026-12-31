@@ -116,7 +116,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus,.search:focus{ou
 .page img{display:block;width:100%;pointer-events:none}
 .page .pn{position:absolute;top:-22px;left:0;font-size:12px;color:var(--mut)}
 .page.placing{cursor:crosshair;outline:2px dashed var(--gold);outline-offset:4px}
-.fld{position:absolute;white-space:nowrap;font-size:clamp(8px,1.3vw,12px)!important;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:6px;font-size:12px;font-weight:700;color:var(--c);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;cursor:move;overflow:hidden;padding:2px}
+.fld{position:absolute;touch-action:none;white-space:nowrap;font-size:clamp(8px,1.3vw,12px)!important;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:6px;font-size:12px;font-weight:700;color:var(--c);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;cursor:move;overflow:hidden;padding:2px}
 .fld .lbl{pointer-events:none;filter:brightness(.7)}
 .fld .del{position:absolute;top:-1px;right:-1px;width:18px;height:18px;border:0;border-radius:0 4px 0 6px;background:var(--c);color:#fff;font-size:12px;cursor:pointer;display:none;line-height:1}
 .fld .rs{position:absolute;right:0;bottom:0;width:12px;height:12px;background:var(--c);cursor:nwse-resize;border-radius:4px 0 4px 0;display:none}
@@ -175,6 +175,8 @@ label.f input:focus,label.f select:focus,label.f textarea:focus,.search:focus{ou
   h1{font-size:23px}
 }
 @media (max-width:600px){
+  .fld .del{width:26px;height:26px;font-size:15px}
+  .fld .rs{width:18px;height:18px}
   table.list thead{display:none}
   table.list tbody tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
   table.list td{border:0!important;padding:0}
